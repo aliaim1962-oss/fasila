@@ -1,0 +1,31 @@
+# Загружает приложение и рейтинг на сервер Telegram после каждого изменения main.
+# Нужен секрет репозитория TGCLOUD_TOKEN: @BotFather → бот → Serverless → CLI Access → Access token.
+name: Telegram
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: telegram
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      TGCLOUD_TOKEN: ${{ secrets.TGCLOUD_TOKEN }}
+    steps:
+      - if: env.TGCLOUD_TOKEN == ''
+        run: echo "::notice::Секрет TGCLOUD_TOKEN не задан, загрузка пропущена."
+      - if: env.TGCLOUD_TOKEN != ''
+        uses: actions/checkout@v4
+      - if: env.TGCLOUD_TOKEN != ''
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - if: env.TGCLOUD_TOKEN != ''
+        run: npm ci --ignore-scripts && npm run build
+      # --force: единственный источник кода это репозиторий.
+      - if: env.TGCLOUD_TOKEN != ''
+        run: npx tgcloud push --force
+      - if: env.TGCLOUD_TOKEN != ''
+        run: npx tgcloud migrate --safe

@@ -1,0 +1,4 @@
+{
+  // Папку dist собирает .github/workflows/telegram.yml.
+  "static": { "source": "dist" }
+}

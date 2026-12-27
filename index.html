@@ -224,7 +224,7 @@ const gardenOk=o=>o&&typeof o.p=='string'&&/^[-0-4]*$/.test(o.p)&&o.p.length<=MA
 const takeG=s=>{try{const o=JSON.parse(s);if(gardenOk(o)&&o.v>G.v)G={...G,...o}}catch{}};
 const takeF=s=>{try{for(const f of JSON.parse(s))if(!F.some(x=>x.id==f.id))F.push(f)}catch{}};
 const put=(k,o)=>{const s=JSON.stringify(o);try{localStorage.setItem(k,s)}catch{}if(gCloud)cloud.setItem(k,s)};
-const saveG=()=>{G.v++;put(GKEY,G)};
+const saveG=()=>{G.v++;put(GKEY,G);rateSoon()};
 const palms=p=>p.replace(/-/g,'').length,ripe=p=>p.split(RIPE).length-1;
 const stock=()=>({
  trees:Math.max(0,1+Math.floor(P.xp/20)-palms(G.p)),
@@ -251,15 +251,29 @@ function scene(g,own){
   o+=`<g ${own?`class="plot" data-plot="${i}" role="button" tabindex="0" aria-label="${name}"`:''} transform="translate(${x} ${y})"><path d="M-38-34H38V26H-38Z" fill="transparent"/><g class="${i===popAt?'pop':''}">${empty?'<ellipse rx="21" ry="8" fill="#cfa566"/><path d="M-6 0H6M0-4V4" stroke="#8a5a2b" stroke-width="2.500" stroke-linecap="round"/>':`<use href="#pg${c}" transform="scale(${+c?.45:.75})"/>`}</g>${own&&!empty&&+c<RIPE?`<g transform="translate(-12 14)">${[0,1,2,3].map(k=>`<circle cx="${k*8}" r="3" fill="${k<+c?'#1a8fa3':'#fff'}" stroke="#1a6f80" stroke-width="1"/>`).join('')}</g>`:''}</g>`}
  const[mx,my]=manAt(own?spot:-1);
  return o+`<g id="man" style="transform:translate(${mx}px,${my}px)">${MAN[g.who]||MAN[0]}${CAN}</g></svg>`}
+const rankList=(a,k)=>`<ol class="rank">${a.map((f,i)=>f.me?`<li class="row me"><span>${f.place||i+1}. Вы</span><span>${nPalm(f.c)}</span></li>`:`<li><button class="row" data-${k}="${k=='visit'?esc(f.id):i}"><span>${i+1}. ${esc(f.n)}</span><span>${nPalm(f.c)}</span></button></li>`).join('')}</ol>`;
+/* ===== Общий рейтинг: tgcloud/endpoints/rating.js. Работает только на сервере Telegram, на GitHub Pages раздел скрыт. ===== */
+const hasRating=inTg&&/\.tgcloud\.ai$/.test(location.hostname)&&!!tg.Serverless?.call;
+let R=null,rErr=false,rTimer=0,rSeq=0;
+function rate(action){
+ if(!hasRating||!gReady)return;clearTimeout(rTimer);const seq=++rSeq;
+ tg.Serverless.call('rating',{action,garden:{c:palms(G.p),r:ripe(G.p),d:G.d,w:G.who}},(e,v)=>{if(seq!=rSeq)return;rErr=!!e;if(!e)R=v;if(!busy&&!visit)redraw()})}
+const rateSoon=()=>{if(R?.place){clearTimeout(rTimer);rTimer=setTimeout(()=>rate('sync'),2500)}};
+function ratingHtml(){
+ if(!hasRating)return'';
+ let h=rErr?'<p role="status">Рейтинг не загрузился. Проверьте интернет.</p><button class="big" data-rate="sync">Попробовать ещё раз</button>':'<p role="status">Загружаем рейтинг…</p>';
+ if(R&&!rErr){const me=R.place&&!R.top.some(f=>f.me)?[{me:1,c:palms(G.p),place:R.place}]:[];
+  h=`<p>${R.total?`В рейтинге ${R.total} ${plural(R.total,'игрок','игрока','игроков')}.`:'Здесь пока никого нет. Станьте первым.'}</p>${rankList([...R.top,...me],'top')}`+(R.place?'<button class="skip" data-rate="leave">Выйти из рейтинга</button>':'<p>Другие игроки увидят ваше имя из Telegram и ваш сад. Выйти можно в любой момент.</p><button class="big" data-rate="join">Участвовать в рейтинге</button>')}
+ return`<section class="sec"><h2>Рейтинг игроков</h2>${h}</section>`}
 function drawGarden(){
- if(visit){const f=visit;return $('main').innerHTML=`<div class="pg"><h1>${esc(f.n)}: сад</h1><p>${nPalm(f.c)}, из них взрослых: ${f.r}. Так сад выглядел, когда вам прислали ссылку.</p>${scene({p:String(RIPE).repeat(f.r)+'1'.repeat(f.c-f.r),d:f.d,who:f.w},false)}<button class="big" data-home style="margin-top:16px">Вернуться в мой сад</button></div>`}
+ if(visit){const f=visit;return $('main').innerHTML=`<div class="pg"><h1>${esc(f.n)}: сад</h1><p>${nPalm(f.c)}, из них взрослых: ${f.r}. ${f.live?'':'Так сад выглядел, когда вам прислали ссылку.'}</p>${scene({p:String(RIPE).repeat(f.r)+'1'.repeat(f.c-f.r),d:f.d,who:f.w},false)}<button class="big" data-home style="margin-top:16px">Вернуться в мой сад</button></div>`}
  if(!gReady)return $('main').innerHTML='<div class="pg"><h1>Мой сад</h1><p role="status">Загружаем ваш сад…</p></div>';
- const s=stock(),j=nextJob(),mine=palms(G.p),rank=[...F.map(f=>({...f})),{me:1,n:'Вы',c:mine,r:ripe(G.p)}].sort((a,b)=>b.c-a.c||b.r-a.r);
+ const s=stock(),j=nextJob(),mine=palms(G.p),rank=[...F,{me:1,c:mine,r:ripe(G.p)}].sort((a,b)=>b.c-a.c||b.r-a.r);
  const say=note||(j?mine?'Нажмите на участок или на кнопку.':'Посадите свою первую пальму.':'Саженцы и вода появятся после урока или повторения.');
  $('main').innerHTML=`<div class="pg"><h1>Мой сад</h1><div class="res"><span><b>${s.trees}</b>${plural(s.trees,'саженец','саженца','саженцев')}</span><span><b>${s.water}</b>${plural(s.water,'полив','полива','поливов')}</span><span><b>${G.f}</b>${plural(G.f,'финик','финика','фиников')}</span></div>
 <p class="say2" role="status">${esc(say)}</p>${j?`<button class="big" data-job>${j.t}</button>`:'<button class="big" data-tab="path">К урокам</button>'}
 ${scene(G,true)}<button class="skip" data-who>Сменить человечка</button>
-<section class="sec"><h2>Сады друзей</h2><p>${F.length?'Чтобы друг увидел новые пальмы, отправьте ему ссылку ещё раз.':'Отправьте другу ссылку на свой сад и попросите прислать свою. Здесь появится, у кого пальм больше.'}</p>${F.length?`<ol class="rank">${rank.map((f,i)=>f.me?`<li class="row me"><span>${i+1}. Вы</span><span>${nPalm(f.c)}</span></li>`:`<li><button class="row" data-visit="${esc(f.id)}"><span>${i+1}. ${esc(f.n)}</span><span>${nPalm(f.c)}</span></button></li>`).join('')}</ol>`:''}<button class="big" data-share>Показать мой сад другу</button></section>
+${ratingHtml()}<section class="sec"><h2>Сады друзей</h2><p>${F.length?'Чтобы друг увидел новые пальмы, отправьте ему ссылку ещё раз.':'Отправьте другу ссылку на свой сад и попросите прислать свою. Здесь появится, у кого пальм больше.'}</p>${F.length?rankList(rank,'visit'):''}<button class="big" data-share>Показать мой сад другу</button></section>
 <section class="sec"><h2>Украсить сад</h2><p>Каждая взрослая пальма раз в день даёт один финик.</p>${SHOP.map((x,i)=>`<div class="row"><svg viewBox="${x.k?'-34 -38 68 48':'-48 -58 96 68'}" width="60" height="44" aria-hidden="true">${x.art}</svg><span class="grow">${x.ru}<br><span class="ar" lang="ar">${x.ar}</span></span>${canSay(x.ar)?`<button class="snd" data-say="${x.ar}" aria-label="Послушать: ${x.ru}" style="margin:0">${spk}</button>`:''}${G.d.includes(i)?'<span class="have">В саду</span>':`<button class="buy" data-buy="${i}" ${G.f<x.cost?'disabled':''}>${nDate(x.cost)}</button>`}</div>`).join('')}</section></div>`}
 const redraw=()=>{if(tab=='garden'&&!S)draw()};
 /* Сад меняется и сохраняется сразу, а картинка обновляется, когда человечек дойдёт. */
@@ -298,8 +312,8 @@ function loadGarden(){
  try{takeG(localStorage.getItem(GKEY));takeF(localStorage.getItem(FKEY))}catch{}
  if(!cloud)return arrive();
  /* Пока облако не ответило, в него не пишем, чтобы пустой сад не стёр настоящий. */
- const t=setTimeout(()=>{gReady=true;redraw()},5000);
- cloud.getItems([GKEY,FKEY],(e,v)=>{clearTimeout(t);gReady=true;if(!e){gCloud=true;takeG(v?.[GKEY]);takeF(v?.[FKEY]);arrive();put(GKEY,G);put(FKEY,F)}if(!S)draw()})}
+ const t=setTimeout(()=>{gReady=true;if(tab=='garden')rate('sync');redraw()},5000);
+ cloud.getItems([GKEY,FKEY],(e,v)=>{clearTimeout(t);gReady=true;if(!e){gCloud=true;takeG(v?.[GKEY]);takeF(v?.[FKEY]);arrive();put(GKEY,G);put(FKEY,F)}if(tab=='garden')rate('sync');if(!S)draw()})}
 /* ===== Экраны ===== */
 const star=(t,c='')=>`<svg viewBox="0 0 100 100" class="${c}" aria-hidden="true"><g class="a"><rect x="18" y="22" width="64" height="64" rx="7"/><rect x="18" y="22" width="64" height="64" rx="7" transform="rotate(45 50 54)"/></g><g class="b"><rect x="18" y="16" width="64" height="64" rx="7"/><rect x="18" y="16" width="64" height="64" rx="7" transform="rotate(45 50 48)"/></g><text x="50" y="58">${t}</text></svg>`;
 const heart='<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21C5 16 2 12 2 8a5 5 0 0 1 10-2 5 5 0 0 1 10 2c0 4-3 8-10 13Z"/></svg>';
@@ -374,7 +388,7 @@ function review(){const ws=[...new Map(all.filter(l=>P.done[l.id]).flatMap(l=>l.
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a,[data-plot]');if(!b||b.disabled)return;const d=b.dataset;wake();
  if(b.href&&inTg){e.preventDefault();return tg.openLink(b.href)}
- if(d.say)say(d.say);else if('quiet'in d){quiet=!quiet;try{localStorage.setItem('quiet',quiet?'1':'')}catch{}draw();if(!quiet)tone('ok')}else if('skip'in d){S.q=S.q.filter((x,i)=>i<=S.i||!x.listen);const x=S.q[S.i];S.q[S.i]=pickQ(x.w,S.l.words,true);ask()}else if(d.plot)plot(+d.plot);else if('job'in d){const j=nextJob();if(j?.k=='pick')harvest();else if(j)plot(j.i)}else if(d.buy)buy(+d.buy);else if('share'in d)share();else if('who'in d){G.who=1-G.who;saveG();draw()}else if(d.visit){visit=F.find(f=>f.id==d.visit);draw();scrollTo(0,0)}else if('home'in d){visit=null;draw();scrollTo(0,0)}else if('garden'in d){tab='garden';note='';visit=null;close();scrollTo(0,0)}else if(d.tab){tab=d.tab;note='';visit=null;draw();scrollTo(0,0)}else if(d.go)start(all.find(l=>l.id==d.go));else if('review'in d)review();else if(b.id=='x')close();else if('next'in d)next();else if('check'in d)check();
+ if(d.say)say(d.say);else if('quiet'in d){quiet=!quiet;try{localStorage.setItem('quiet',quiet?'1':'')}catch{}draw();if(!quiet)tone('ok')}else if('skip'in d){S.q=S.q.filter((x,i)=>i<=S.i||!x.listen);const x=S.q[S.i];S.q[S.i]=pickQ(x.w,S.l.words,true);ask()}else if(d.plot)plot(+d.plot);else if('job'in d){const j=nextJob();if(j?.k=='pick')harvest();else if(j)plot(j.i)}else if(d.buy)buy(+d.buy);else if('share'in d)share();else if('who'in d){G.who=1-G.who;saveG();draw()}else if(d.visit){visit=F.find(f=>f.id==d.visit);draw();scrollTo(0,0)}else if(d.top){visit={...R.top[d.top],live:1};draw();scrollTo(0,0)}else if(d.rate)rate(d.rate);else if('home'in d){visit=null;draw();scrollTo(0,0)}else if('garden'in d){tab='garden';note='';visit=null;close();rate('sync');scrollTo(0,0)}else if(d.tab){tab=d.tab;note='';visit=null;if(tab=='garden')rate('sync');draw();scrollTo(0,0)}else if(d.go)start(all.find(l=>l.id==d.go));else if('review'in d)review();else if(b.id=='x')close();else if('next'in d)next();else if('check'in d)check();
  else if(d.o){S.sel=+d.o;document.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('sel',x==b));$('ft').querySelector('[data-check]').disabled=false}
  else if(d.on){S.line.push(+d.on);tiles()}else if(d.off){S.line.splice(+d.off,1);tiles()}
  else if(d.pair){const p=document.querySelector('[data-pair].sel');document.querySelectorAll('.no').forEach(x=>x.classList.remove('no'));if(!p||p.dataset.s==d.s){p?.classList.remove('sel');if(p!=b)b.classList.add('sel')}else{p.classList.remove('sel');if(p.dataset.pair==d.pair){for(const x of[p,b]){x.classList.add('good');x.disabled=true}tone('tap');{const w=S.q[S.i].ws.find(w=>w.ar==d.pair);auto(w.say||w.ar,120)}if(!--S.q[S.i].left){S.right++;foot('y',`<p role="status"><b>Все пары найдены</b></p>${cont()}`)}}else{p.classList.add('no');b.classList.add('no');tone('no');buzz('warning')}}}

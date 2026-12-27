@@ -1,0 +1,11 @@
+{
+  "name": "fasila",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "rm -rf dist && mkdir dist && cp -r index.html avatar.png audio dist/"
+  },
+  "devDependencies": {
+    "@tgcloud/cli": "0.3.0"
+  }
+}
