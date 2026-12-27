@@ -69,6 +69,10 @@ input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px
 .pg>.say2{margin:12px 0;min-height:24px;color:var(--ink)}
 .garden{display:block;width:calc(100% + 40px);margin:18px -20px 0;height:auto;touch-action:manipulation}.plot{cursor:pointer;outline-offset:-2px}#man{transition:transform .5s ease-in-out;pointer-events:none}
 .pop{animation:pop .45s ease-out;transform-origin:0 0}@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.12)}100%{transform:none}}
+.sw{animation:sway 4s ease-in-out infinite paused;transform-origin:0 0}.rw.on .sw{animation-play-state:running}@keyframes sway{0%,100%{transform:rotate(-2.5deg)}35%{transform:rotate(4deg) skewX(3deg)}55%{transform:rotate(1.5deg)}72%{transform:rotate(3.5deg) skewX(2deg)}}
+.bird{animation:fly 27s linear infinite;pointer-events:none}@keyframes fly{0%{transform:translate(-30px,8px)}30%{transform:translate(95px,-4px)}60%{transform:translate(225px,7px)}100%{transform:translate(395px,-8px)}}
+.wing{animation:flap .8s ease-in-out infinite;transform-origin:0 0}@keyframes flap{50%{transform:scaleY(-.45)}}.star{animation:twinkle 4s ease-in-out infinite}@keyframes twinkle{50%{opacity:.35}}
+@media(prefers-reduced-motion:reduce){.bird:nth-child(1){transform:translate(120px,0)}.bird:nth-child(2){transform:translate(150px,0)}.bird:nth-child(n+3){display:none}}
 .pg .skip{display:block;margin:4px auto 0}.sec{padding-top:28px}.sec>p{color:var(--soft);margin:6px 0 12px}.sec .row .ar{font-size:24px;line-height:1.5}.grow{flex:1}
 .rank{list-style:none;margin:0 0 16px;padding:0}.rank .row{min-height:48px}.rank .me{font-weight:700}
 .buy{border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--gold);color:#3d2900;font-weight:500;white-space:nowrap}.buy:disabled{background:var(--line);color:var(--soft);cursor:default}.have{color:var(--ok);font-weight:500}
@@ -199,16 +203,18 @@ const wake=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)ret
 const tone=k=>{if(quiet||!ac)return;for(const[f,at,d]of TONES[k]){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}};
 const buzz=t=>{if(inTg)tg.HapticFeedback?.notificationOccurred(t)};
 /* ===== Пальма: g от 0 (саженец) до 1 (взрослая), корень в точке 0,0 ===== */
-function palm(g){
+/* part: 0 ствол, 1 и 2 два слоя листьев (в саду они качаются отдельно), без part вся пальма. */
+const crown=g=>[g*12,-8-g*122];
+function palm(g,part){
  const h=8+g*122,n=4+Math.round(g*7),len=26+g*50,w=3+g*6,lean=g*12,f=v=>v.toFixed(1);
- let o=`<ellipse rx="${f(20+g*14)}" ry="6" fill="#a87b43"/>`;
+ const lay=['','',''];let o=`<ellipse rx="${f(20+g*14)}" ry="6" fill="#a87b43"/>`;
  o+=`<path d="M${f(-w)} 0Q${f(-w*.5)} ${f(-h*.5)} ${f(lean-w*.6)} ${f(-h)}H${f(lean+w*.6)}Q${f(w*1.1)} ${f(-h*.5)} ${f(w)} 0Z" fill="#8a5a2b"/>`;
  for(let y=12;y<h-6;y+=11){const k=y/h,c=lean*k*k;o+=`<path d="M${f(c-w*.8)} ${-y}L${f(c)} ${-y+4}L${f(c+w*.8)} ${-y}" fill="none" stroke="#5f3b18" stroke-width="2"/>`}
- for(let i=0;i<n;i++){
+ lay[0]=o;for(let i=0;i<n;i++){
   const t=(i+.5)/n*2-1,a=t*(1+g*.75),x=Math.sin(a)*len,y=-Math.cos(a)*len*.72,d=Math.abs(t)*len*.45,mx=x*.62,my=y-len*.2;
-  o+=`<path d="M${f(lean)} ${f(-h)}Q${f(lean+mx)} ${f(-h+my)} ${f(lean+x)} ${f(-h+y+d)}Q${f(lean+mx*.8)} ${f(-h+my+len*.24)} ${f(lean)} ${f(-h)}Z" fill="${i%2?'#2f9e57':'#1c7f45'}"/>`}
- if(g>=.8)for(const x of[-9,9])for(let i=0;i<7;i++)o+=`<circle cx="${f(lean+x+(i%3-1)*5)}" cy="${f(-h+8+(i/3|0)*6)}" r="3.6" fill="${i%2?'#f5b52e':'#d98a1b'}"/>`;
- return o}
+  o=`<path d="M${f(lean)} ${f(-h)}Q${f(lean+mx)} ${f(-h+my)} ${f(lean+x)} ${f(-h+y+d)}Q${f(lean+mx*.8)} ${f(-h+my+len*.24)} ${f(lean)} ${f(-h)}Z" fill="${i%2?'#2f9e57':'#1c7f45'}"/>`;lay[1+i%2]+=o;lay[3]=(lay[3]||'')+o}
+ o='';if(g>=.8)for(const x of[-9,9])for(let i=0;i<7;i++)o+=`<circle cx="${f(lean+x+(i%3-1)*5)}" cy="${f(-h+8+(i/3|0)*6)}" r="3.6" fill="${i%2?'#f5b52e':'#d98a1b'}"/>`;
+ return part==null?lay[0]+lay[3]+o:lay[part]+(part==2?o:'')}
 const grown=()=>all.filter(l=>P.done[l.id]).length/all.length;
 const stage=g=>g>=1?'Пальма с финиками':g>=.7?'Высокая пальма':g>=.4?'Молодая пальма':g>0?'Саженец прижился':'Саженец ждёт первого полива';
 /* ===== Мой сад =====
@@ -247,17 +253,36 @@ function nextJob(){
  return null}
 const xy=i=>{const r=i/COLS|0;return[36+i%COLS*82+(r%2?34:0),232+r*80]};
 const manAt=i=>{const[x,y]=i<0?[292,176]:xy(i);return[x+(i%COLS==COLS-1?-27:27),y+7]};
+/* ===== Небо и ветер. Солнце и луна идут по местному времени телефона, длина дня меняется по месяцам (широта около 43°). ===== */
+const clamp=v=>Math.max(0,Math.min(1,v)),lerp=(a,b,t)=>a+(b-a)*t;
+const mixc=(a,b,t)=>'#'+[1,3,5].map(i=>Math.round(lerp(parseInt(a.slice(i,i+2),16),parseInt(b.slice(i,i+2),16),t)).toString(16).padStart(2,'0')).join('');
+const STARS=[[24,20],[58,44],[92,14],[121,52],[150,26],[188,12],[214,46],[246,22],[279,50],[300,16],[336,38],[70,72],[172,64],[345,66]];
+function heaven(now=new Date()){
+ const h=now.getHours()+now.getMinutes()/60,doy=(now-new Date(now.getFullYear(),0,1))/864e5,half=6+1.6*Math.cos((doy-172)/365*2*Math.PI),rise=12.5-half,set=12.5+half,day=h>=rise&&h<set;
+ const t=day?(h-rise)/(set-rise):((h-set+24)%24)/(24-set+rise),up=Math.sin(Math.PI*t),e=day?up:-up;
+ const c=(n,d,l)=>e<0?mixc(d,n,clamp(-e/.35)):mixc(d,l,clamp(e/.4)),x=20+320*t,y=98-(day?72:66)*up,dark=clamp(-e/.35);
+ return{shade:(clamp((.25-e)/.6)*.45).toFixed(2),svg:`<defs><linearGradient id="skg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c('#0f1d45','#6d83bd','#9bdcec')}"/><stop offset=".75" stop-color="${c('#2f4478','#f8b27a','#d5f2ef')}"/></linearGradient></defs><path d="M0 0H360V130H0Z" fill="url(#skg)"/>${dark?`<g fill="#fff" opacity="${dark.toFixed(2)}">${STARS.map(([a,b],i)=>`<circle class="star" cx="${a}" cy="${b}" r="${i%3?1.1:1.6}" ${phase(3+i%4,i)}/>`).join('')}</g>`:''}${day?`<g id="sun" fill="${mixc('#ff8a3c','#ffd766',clamp(e/.5))}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="26" opacity=".28"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="17"/></g>`:`<path id="moon" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" d="M4-15A15 15 0 1 0 14 8A13 13 0 0 1 4-15Z" fill="#ffeebb"/>`}`,day:e>.05}}
+/* Сад перерисовывается после каждого действия. Отрицательная задержка продолжает движение с того же места. */
+const phase=(dur,off=0)=>`style="animation-duration:${dur}s;animation-delay:-${((performance.now()/1000+off)%dur).toFixed(2)}s"`;
+const birds=()=>[[27,0,30,1],[27,1.3,40,.8],[27,2.4,25,.75],[38,20,58,.65],[38,21.6,66,.55]].map(([d,o,y,k],i)=>`<g class="bird" ${phase(d,o)}><g transform="translate(0 ${y}) scale(${k})"><path class="wing" ${phase(.7+i*.06,i)} d="M-11-5Q-5-9 0 0Q5-9 11-5Q5-5 0 3Q-5-5-11-5Z" fill="#33505c"/></g></g>`).join('');
+function paintSky(){const a=$('sky');if(!a)return;const v=heaven();a.innerHTML=v.svg;$('birds').innerHTML=v.day?birds():'';$('shade').setAttribute('opacity',v.shade)}
+setInterval(()=>{if(!document.hidden)paintSky()},6e4);document.addEventListener('visibilitychange',()=>{if(!document.hidden)paintSky()});
+/* Качаются только ряды на экране, чтобы большой сад не тормозил. */
+const windy=window.IntersectionObserver?new IntersectionObserver(a=>{for(const x of a)x.target.classList.toggle('on',x.isIntersecting)}):null;
+function wind(){if(!windy)return;windy.disconnect();document.querySelectorAll('.garden .rw').forEach(x=>windy.observe(x))}
 function scene(g,own){
- const rows=Math.max(3,Math.ceil(g.p.length/COLS)+(own&&!g.p.includes('-')&&g.p.length%COLS==0?1:0)),H=232+(rows-1)*80+34;
- let o=`<svg class="garden" viewBox="0 0 360 ${H}" ${own?'role="group" aria-label="Участки сада"':`role="img" aria-label="Сад: ${nPalm(palms(g.p))}"`}><defs>${[0,.2,.45,.7,1].map((v,i)=>`<g id="pg${i}">${palm(v)}</g>`).join('')}</defs>
-<path d="M0 0H360V130H0Z" fill="#bfe9ec"/><circle cx="318" cy="34" r="17" fill="#ffd766"/><path d="M0 92Q60 58 130 84T260 74T360 88V140H0Z" fill="#8fd0b4"/><path d="M0 112Q90 98 180 110T360 106V${H}H0Z" fill="#a9d977"/><path d="M0 146Q90 136 180 146T360 143V${H}H0Z" fill="#edd29a"/>`;
+ const rows=Math.max(3,Math.ceil(g.p.length/COLS)+(own&&!g.p.includes('-')&&g.p.length%COLS==0?1:0)),H=232+(rows-1)*80+34,hv=heaven();
+ let o=`<svg class="garden" viewBox="0 0 360 ${H}" ${own?'role="group" aria-label="Участки сада"':`role="img" aria-label="Сад: ${nPalm(palms(g.p))}"`}><defs>${[0,.2,.45,.7,1].map((v,i)=>`${[0,1,2].map(k=>`<g id="pg${i}${k}">${palm(v,k)}</g>`).join('')}`).join('')}</defs>
+<g id="sky">${hv.svg}</g><path d="M0 92Q60 58 130 84T260 74T360 88V140H0Z" fill="#8fd0b4"/><path d="M0 112Q90 98 180 110T360 106V${H}H0Z" fill="#a9d977"/><path d="M0 146Q90 136 180 146T360 143V${H}H0Z" fill="#edd29a"/><g id="birds">${hv.day?birds():''}</g>`;
  for(const s of SHOP)if(g.d.includes(SHOP.indexOf(s)))o+=`<g transform="translate(${s.x} ${s.y}) scale(${s.k||1})">${s.art}</g>`;
  for(let i=0;i<rows*COLS;i++){
+  if(i%COLS==0)o+=(i?'</g>':'')+'<g class="rw">';
   const[x,y]=xy(i),c=g.p[i]??'-',empty=c=='-',name=empty?'Пустой участок, посадить пальму':+c<RIPE?`Пальма, поливов ${c} из ${RIPE}, полить`:'Взрослая пальма';
   if(empty&&!own)continue;
-  o+=`<g ${own?`class="plot" data-plot="${i}" role="button" tabindex="0" aria-label="${name}"`:''} transform="translate(${x} ${y})"><path d="M-38-34H38V26H-38Z" fill="transparent"/><g class="${i===popAt?'pop':''}">${empty?'<ellipse rx="21" ry="8" fill="#cfa566"/><path d="M-6 0H6M0-4V4" stroke="#8a5a2b" stroke-width="2.500" stroke-linecap="round"/>':`<use href="#pg${c}" transform="scale(${+c?.45:.75})"/>`}</g>${own&&!empty&&+c<RIPE?`<g transform="translate(-12 14)">${[0,1,2,3].map(k=>`<circle cx="${k*8}" r="3" fill="${k<+c?'#1a8fa3':'#fff'}" stroke="#1a6f80" stroke-width="1"/>`).join('')}</g>`:''}</g>`}
+  o+=`<g ${own?`class="plot" data-plot="${i}" role="button" tabindex="0" aria-label="${name}"`:''} transform="translate(${x} ${y})"><path d="M-38-34H38V26H-38Z" fill="transparent"/><g class="${i===popAt?'pop':''}">${empty?'<ellipse rx="21" ry="8" fill="#cfa566"/><path d="M-6 0H6M0-4V4" stroke="#8a5a2b" stroke-width="2.500" stroke-linecap="round"/>':tree(+c,x+y/3)}</g>${own&&!empty&&+c<RIPE?`<g transform="translate(-12 14)">${[0,1,2,3].map(k=>`<circle cx="${k*8}" r="3" fill="${k<+c?'#1a8fa3':'#fff'}" stroke="#1a6f80" stroke-width="1"/>`).join('')}</g>`:''}</g>`}
  const[mx,my]=manAt(own?spot:-1);
- return o+`<g id="man" style="transform:translate(${mx}px,${my}px)">${MAN[g.who]||MAN[0]}${CAN}</g></svg>`}
+ return o+`</g><path id="shade" d="M0 92Q60 58 130 84T260 74T360 88V${H}H0Z${g.d.includes(3)?'M20 77H104V100H20Z':''}" fill="#132a63" opacity="${hv.shade}" pointer-events="none"/><g id="man" style="transform:translate(${mx}px,${my}px)">${MAN[g.who]||MAN[0]}${CAN}</g></svg>`}
+function tree(c,at){const[x,y]=crown([0,.2,.45,.7,1][c]);return`<g transform="scale(${c?.45:.75})"><use href="#pg${c}0"/><g transform="translate(${x} ${y})">${[1,2].map(k=>`<g class="sw" ${phase(4+k*.7,(400-at)/110+k*.8)}><use href="#pg${c}${k}" x="${-x}" y="${-y}"/></g>`).join('')}</g></g>`}
 const rankList=(a,k)=>`<ol class="rank">${a.map((f,i)=>f.me?`<li class="row me"><span>${f.place||i+1}. Вы</span><span>${nPalm(f.c)}</span></li>`:`<li><button class="row" data-${k}="${k=='visit'?esc(f.id):i}"><span>${i+1}. ${esc(f.n)}</span><span>${nPalm(f.c)}</span></button></li>`).join('')}</ol>`;
 /* ===== Общий рейтинг: код сервера в server/worker.js. Если адрес пустой, раздел скрыт. ===== */
 const RATING_URL='https://rating.fasila.workers.dev/',hasRating=inTg&&!!RATING_URL;
@@ -274,7 +299,7 @@ function ratingHtml(){
   h=`<p>${R.total?`В рейтинге ${R.total} ${plural(R.total,'игрок','игрока','игроков')}.`:'Здесь пока никого нет. Станьте первым.'}</p>${rankList([...R.top,...me],'top')}`+(R.place?'<button class="skip" data-rate="leave">Выйти из рейтинга</button>':'<p>Другие игроки увидят ваше имя из Telegram и ваш сад. Выйти можно в любой момент.</p><button class="big" data-rate="join">Участвовать в рейтинге</button>')}
  return`<section class="sec"><h2>Рейтинг игроков</h2>${h}</section>`}
 function drawGarden(){
- if(visit){const f=visit;return $('main').innerHTML=`<div class="pg"><h1>${esc(f.n)}: сад</h1><p>${nPalm(f.c)}, из них взрослых: ${f.r}. ${f.live?'':'Так сад выглядел, когда вам прислали ссылку.'}</p>${scene({p:String(RIPE).repeat(f.r)+'1'.repeat(f.c-f.r),d:f.d,who:f.w},false)}<button class="big" data-home style="margin-top:16px">Вернуться в мой сад</button></div>`}
+ if(visit){const f=visit;$('main').innerHTML=`<div class="pg"><h1>${esc(f.n)}: сад</h1><p>${nPalm(f.c)}, из них взрослых: ${f.r}. ${f.live?'':'Так сад выглядел, когда вам прислали ссылку.'}</p>${scene({p:String(RIPE).repeat(f.r)+'1'.repeat(f.c-f.r),d:f.d,who:f.w},false)}<button class="big" data-home style="margin-top:16px">Вернуться в мой сад</button></div>`;return wind()}
  if(!gReady)return $('main').innerHTML='<div class="pg"><h1>Мой сад</h1><p role="status">Загружаем ваш сад…</p></div>';
  const s=stock(),j=nextJob(),mine=palms(G.p),rank=[...F,{me:1,c:mine,r:ripe(G.p)}].sort((a,b)=>b.c-a.c||b.r-a.r);
  const say=note||(j?mine?'Нажмите на участок или на кнопку.':'Посадите свою первую пальму.':'Саженцы и вода появятся после урока или повторения.');
@@ -282,7 +307,7 @@ function drawGarden(){
 <p class="say2" role="status">${esc(say)}</p>${j?`<button class="big" data-job>${j.t}</button>`:'<button class="big" data-tab="path">К урокам</button>'}
 ${scene(G,true)}<button class="skip" data-who>Сменить человечка</button>
 ${ratingHtml()}<section class="sec"><h2>Сады друзей</h2><p>${F.length?'Чтобы друг увидел новые пальмы, отправьте ему ссылку ещё раз.':'Отправьте другу ссылку на свой сад и попросите прислать свою. Здесь появится, у кого пальм больше.'}</p>${F.length?rankList(rank,'visit'):''}<button class="big" data-share>Показать мой сад другу</button></section>
-<section class="sec"><h2>Украсить сад</h2><p>Каждая взрослая пальма раз в день даёт один финик.</p>${SHOP.map((x,i)=>`<div class="row"><svg viewBox="${x.k?'-34 -38 68 48':'-48 -58 96 68'}" width="60" height="44" aria-hidden="true">${x.art}</svg><span class="grow">${x.ru}<br><span class="ar" lang="ar">${x.ar}</span></span>${canSay(x.ar)?`<button class="snd" data-say="${x.ar}" aria-label="Послушать: ${x.ru}" style="margin:0">${spk}</button>`:''}${G.d.includes(i)?'<span class="have">В саду</span>':`<button class="buy" data-buy="${i}" ${G.f<x.cost?'disabled':''}>${nDate(x.cost)}</button>`}</div>`).join('')}</section></div>`}
+<section class="sec"><h2>Украсить сад</h2><p>Каждая взрослая пальма раз в день даёт один финик.</p>${SHOP.map((x,i)=>`<div class="row"><svg viewBox="${x.k?'-34 -38 68 48':'-48 -58 96 68'}" width="60" height="44" aria-hidden="true">${x.art}</svg><span class="grow">${x.ru}<br><span class="ar" lang="ar">${x.ar}</span></span>${canSay(x.ar)?`<button class="snd" data-say="${x.ar}" aria-label="Послушать: ${x.ru}" style="margin:0">${spk}</button>`:''}${G.d.includes(i)?'<span class="have">В саду</span>':`<button class="buy" data-buy="${i}" ${G.f<x.cost?'disabled':''}>${nDate(x.cost)}</button>`}</div>`).join('')}</section></div>`;wind()}
 const redraw=()=>{if(tab=='garden'&&!S)draw()};
 /* Сад меняется и сохраняется сразу, а картинка обновляется, когда человечек дойдёт. */
 function walk(i,then){
