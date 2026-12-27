@@ -252,16 +252,17 @@ function scene(g,own){
  const[mx,my]=manAt(own?spot:-1);
  return o+`<g id="man" style="transform:translate(${mx}px,${my}px)">${MAN[g.who]||MAN[0]}${CAN}</g></svg>`}
 const rankList=(a,k)=>`<ol class="rank">${a.map((f,i)=>f.me?`<li class="row me"><span>${f.place||i+1}. Вы</span><span>${nPalm(f.c)}</span></li>`:`<li><button class="row" data-${k}="${k=='visit'?esc(f.id):i}"><span>${i+1}. ${esc(f.n)}</span><span>${nPalm(f.c)}</span></button></li>`).join('')}</ol>`;
-/* ===== Общий рейтинг: tgcloud/endpoints/rating.js. Работает только на сервере Telegram, на GitHub Pages раздел скрыт. ===== */
-const hasRating=inTg&&/\.tgcloud\.ai$/.test(location.hostname)&&!!tg.Serverless?.call;
+/* ===== Общий рейтинг: код сервера в server/worker.js. Пока адрес пустой, раздел скрыт. ===== */
+const RATING_URL='',hasRating=inTg&&!!RATING_URL;
 let R=null,rErr=false,rTimer=0,rSeq=0;
 function rate(action){
  if(!hasRating||!gReady)return;clearTimeout(rTimer);const seq=++rSeq;
- tg.Serverless.call('rating',{action,garden:{c:palms(G.p),r:ripe(G.p),d:G.d,w:G.who}},(e,v)=>{if(seq!=rSeq)return;rErr=!!e;if(!e)R=v;if(!busy&&!visit)redraw()})}
+ const done=v=>{if(seq!=rSeq)return;rErr=!v;if(v)R=v;if(!busy&&!visit)redraw()};
+ fetch(RATING_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({initData:tg.initData,action,garden:{c:palms(G.p),r:ripe(G.p),d:G.d,w:G.who}}),signal:AbortSignal.timeout?.(10000)}).then(r=>r.ok?r.json():null).then(done,()=>done(null))}
 const rateSoon=()=>{if(R?.place){clearTimeout(rTimer);rTimer=setTimeout(()=>rate('sync'),2500)}};
 function ratingHtml(){
  if(!hasRating)return'';
- let h=rErr?'<p role="status">Рейтинг не загрузился. Проверьте интернет.</p><button class="big" data-rate="sync">Попробовать ещё раз</button>':'<p role="status">Загружаем рейтинг…</p>';
+ let h=rErr?'<p role="status">Рейтинг не загрузился. Проверьте интернет или откройте приложение заново.</p><button class="big" data-rate="sync">Попробовать ещё раз</button>':'<p role="status">Загружаем рейтинг…</p>';
  if(R&&!rErr){const me=R.place&&!R.top.some(f=>f.me)?[{me:1,c:palms(G.p),place:R.place}]:[];
   h=`<p>${R.total?`В рейтинге ${R.total} ${plural(R.total,'игрок','игрока','игроков')}.`:'Здесь пока никого нет. Станьте первым.'}</p>${rankList([...R.top,...me],'top')}`+(R.place?'<button class="skip" data-rate="leave">Выйти из рейтинга</button>':'<p>Другие игроки увидят ваше имя из Telegram и ваш сад. Выйти можно в любой момент.</p><button class="big" data-rate="join">Участвовать в рейтинге</button>')}
  return`<section class="sec"><h2>Рейтинг игроков</h2>${h}</section>`}
