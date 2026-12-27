@@ -20,7 +20,7 @@ main,.wrap{max-width:620px;margin:auto}
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 header{position:relative;background:linear-gradient(#0a6f78,#1d9c98);color:#fff;overflow:hidden;padding-top:calc(max(env(safe-area-inset-top,0px),var(--tg-safe-area-inset-top,0px)) + var(--tg-content-safe-area-inset-top,0px))}
 header .wrap{padding:18px 20px 0}
-.stats{display:flex;gap:20px;font-weight:500;margin-bottom:18px;flex-wrap:wrap}
+.stats{display:flex;align-items:center;gap:8px 16px;font-weight:500;margin-bottom:18px;flex-wrap:wrap}
 header svg{display:block;width:100%;max-width:620px;height:auto;margin:-34px auto 0;overflow:visible}
 header small{font-size:15px;display:block;margin-top:6px}h1 .ar{font-size:30px;font-weight:600;line-height:1;margin-inline-start:8px}
 .unit{padding:28px 20px 4px}.unit p{color:var(--soft)}
@@ -58,13 +58,17 @@ input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px
 .foot{position:sticky;bottom:0;margin:0 -20px;padding:14px 20px calc(18px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));background:var(--bg)}
 .foot.y{background:var(--okbg)}.foot.n{background:var(--redbg)}.foot p{margin-bottom:12px}.foot b{display:block;font-size:19px}.foot.y b{color:var(--ok)}.foot.n b{color:var(--red)}.foot .ar{font-size:25px}
 .tip{display:grid;gap:14px}.tip div{padding:14px 0;border-bottom:1px solid var(--line)}.tip .ar{font-size:24px}.tip div>.ar:first-child{font-size:32px;display:block;text-align:right}
-.lt{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;align-items:center}.tip .lt .ar{font-size:30px;text-align:center}.lt small{font-size:13px;color:var(--soft)}
+.lt{display:grid;grid-template-columns:repeat(4,1fr);text-align:center;align-items:center}.tip .lt .ar{font-size:30px;text-align:center}.nm{border:0;background:none;padding:6px 0;min-height:44px;color:light-dark(#075c5e,#7ce0db);font-weight:500}.lt small{font-size:13px;color:var(--soft)}
 .end{text-align:center;justify-items:center;padding-top:8vh}.end svg{width:150px;height:150px}.end:not(.node) .a{fill:#8c1b27}.end:not(.node) .b{fill:#c22f3c}.end text{font-size:30px;fill:#fff;text-anchor:middle}.end svg.tree{width:min(62vw,250px);height:auto}.end strong{font-size:44px;line-height:1.1}
-.say{border:2px solid var(--line);border-radius:12px;background:var(--card);min-height:44px;padding:0 16px;justify-self:center}
+.say svg,.snd svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.say.huge{width:112px;height:112px;border:0;border-radius:32px;background:var(--teal);color:#fff;box-shadow:0 5px 0 var(--teal2);justify-content:center;margin:10px 0 14px}.say.huge svg{width:56px;height:56px}
+.snd{border:0;background:none;color:inherit;min-height:44px;width:44px;margin:-10px -10px -10px auto;padding:0;display:grid;place-items:center}.snd svg{margin:0;width:26px;height:26px}
+.skip{border:0;background:none;color:var(--soft);min-height:44px;justify-self:center;text-decoration:underline}
+.say{display:inline-flex;align-items:center;gap:8px;border:2px solid var(--line);border-radius:12px;background:var(--card);min-height:44px;padding:0 16px;justify-self:center}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
 <div id="app">
-<header id="hd"><div class="wrap"><div class="stats"><span id="st"></span><span id="xp"></span></div><h1 id="nm"></h1><small id="gt"></small></div>
+<header id="hd"><div class="wrap"><div class="stats"><span id="st"></span><span id="xp"></span><button class="snd" id="snd" data-quiet></button></div><h1 id="nm"></h1><small id="gt"></small></div>
 <svg viewBox="0 -50 600 240" aria-hidden="true">
 <path d="M428 22A25 25 0 1 0 446 62A22 22 0 0 1 428 22Z" fill="#ffe3a0"/>
 <path d="M-3000 150H0Q80 100 170 138T350 120T600 140H3600V190H-3000Z" fill="#4cb8ad"/><g transform="translate(236 53) scale(.72)">
@@ -90,7 +94,7 @@ const units=[
  letters('a3','Буквы: зай — дад','س ص',[L('ز','зай','زَاي'),L('س','син','سِين'),L('ش','шин','شِين'),L('ص','сад (твёрдая)','صَاد'),L('ض','дад (твёрдая)','ضَاد')]),
  letters('a4','Буквы: та — фа','ط ع',[L('ط','та (твёрдая)','طَاء'),L('ظ','за (твёрдая)','ظَاء'),L('ع','айн','عَيْن'),L('غ','гайн','غَيْن'),L('ف','фа','فَاء')]),
  letters('a5','Буквы: каф — йа','ك ي',[L('ق','каф (глубокая)','قَاف'),L('ك','кяф','كَاف'),L('ل','лям','لَام'),L('م','мим','مِيم'),L('ن','нун','نُون'),L('ه','ха (лёгкая)','هَاء'),L('و','вав','وَاو'),L('ي','йа','يَاء')])]},
-{title:'1 том, уроки 1–4',sub:'Можно начать отсюда, если вы уже читаете',lessons:[
+{title:'1 том, уроки 1–8',sub:'Можно начать отсюда, если вы уже читаете',lessons:[
  {id:'m1',title:'Урок 1. Это дом',ar:'هٰذَا',tip:[['هٰذَا بَيْتٌ','«Это дом». Слово هٰذَا указывает на близкий предмет мужского рода. Глагола «есть» в такой фразе нет.'],['بَيْتٌ','Окончание «-ун» (танвин) показывает, что слово неопределённое: какой-то дом.']],
   words:[L('بَيْتٌ','дом'),L('مَسْجِدٌ','мечеть'),L('بَابٌ','дверь'),L('كِتَابٌ','книга'),L('قَلَمٌ','ручка'),L('مِفْتَاحٌ','ключ'),L('مَكْتَبٌ','письменный стол'),L('سَرِيرٌ','кровать'),L('كُرْسِيٌّ','стул')],
   build:[['Это дом','هٰذَا بَيْتٌ','بَابٌ'],['Это мечеть','هٰذَا مَسْجِدٌ','مَكْتَبٌ'],['Это ключ','هٰذَا مِفْتَاحٌ','قَلَمٌ']],
@@ -110,7 +114,23 @@ const units=[
  {id:'m5',title:'Урок 4. Где книга?',ar:'فِي',tip:[['فِي الْبَيْتِ','«В доме». После предлога окончание меняется на «-и».'],['أَيْنَ الْكِتَابُ؟','«Где книга?» Ответ: هُوَ عَلَى الْمَكْتَبِ — «Она на столе». Слово كِتَابٌ мужского рода, поэтому هُوَ.'],['هِيَ فِي الْغُرْفَةِ','«Она в комнате». هِيَ — «она», для женского рода.']],
   words:[L('أَيْنَ','где?'),L('فِي','в (где)'),L('عَلَى','на'),L('مِنْ','из'),L('إِلَى','к, в (куда)'),L('هُوَ','он'),L('هِيَ','она'),L('غُرْفَةٌ','комната'),L('مَطْبَخٌ','кухня'),L('مَدْرَسَةٌ','школа'),L('سُوقٌ','рынок'),L('فَصْلٌ','класс')],
   build:[['Где книга?','أَيْنَ الْكِتَابُ؟','فِي'],['Книга на столе','الْكِتَابُ عَلَى الْمَكْتَبِ','فِي'],['Учитель в классе','الْمُدَرِّسُ فِي الْفَصْلِ','عَلَى']],
-  ask:[['Выберите верное окончание: «в мечети»','',['فِي الْمَسْجِدِ','فِي الْمَسْجِدُ','فِي الْمَسْجِدٌ'],'После فِي окончание «-и».']]}]}];
+  ask:[['Выберите верное окончание: «в мечети»','',['فِي الْمَسْجِدِ','فِي الْمَسْجِدُ','فِي الْمَسْجِدٌ'],'После فِي окончание «-и».']]},
+ {id:'m6',title:'Урок 5. Чья книга?',ar:'كِتَابُ',tip:[['كِتَابُ مُحَمَّدٍ','«Книга Мухаммада». Первое слово теряет танвин и не берёт артикль, второе получает окончание «-и» или «-ин».'],['بَيْتُ الْمُدَرِّسِ','«Дом учителя». Если у второго слова есть артикль, окончание просто «-и».'],['يَا مُحَمَّدُ','«О Мухаммад!» После обращения يَا имя теряет танвин.']],
+  words:[L('اِسْمٌ','имя'),L('اِبْنٌ','сын'),L('بِنْتٌ','девочка, дочь'),L('عَمٌّ','дядя (брат отца)'),L('خَالٌ','дядя (брат матери)'),L('رَسُولٌ','посланник'),L('حَقِيبَةٌ','сумка'),L('شَارِعٌ','улица'),L('تَحْتَ','под'),L('هُنَاكَ','там')],
+  build:[['Это книга Мухаммада','هٰذَا كِتَابُ مُحَمَّدٍ','كِتَابٌ'],['Дом учителя большой','بَيْتُ الْمُدَرِّسِ كَبِيرٌ','الْمُدَرِّسُ'],['Сумка под столом','الْحَقِيبَةُ تَحْتَ الْمَكْتَبِ','عَلَى']],
+  ask:[['Как сказать «книга учителя»?','',['كِتَابُ الْمُدَرِّسِ','الْكِتَابُ الْمُدَرِّسِ','كِتَابٌ الْمُدَرِّسِ'],'Первое слово без артикля и без танвина.']]},
+ {id:'m7',title:'Урок 6. Женский род',ar:'هٰذِهِ',tip:[['هٰذِهِ سَيَّارَةٌ','«Это машина». هٰذِهِ указывает на близкий предмет женского рода.'],['مُدَرِّسٌ ← مُدَرِّسَةٌ','Учитель и учительница. Буква ة в конце обычно показывает женский род, и признак тоже получает её: السَّيَّارَةُ جَدِيدَةٌ.'],['هٰذِهِ يَدٌ','«Это рука». Парные части тела обычно женского рода, хотя ة в них нет: рука, нога, глаз, ухо.']],
+  words:[L('هٰذِهِ','это (женский род)'),L('سَيَّارَةٌ','машина'),L('دَرَّاجَةٌ','велосипед'),L('مِلْعَقَةٌ','ложка'),L('بَقَرَةٌ','корова'),L('أُمٌّ','мать'),L('أَبٌ','отец'),L('أَنْفٌ','нос'),L('فَمٌ','рот'),L('أُذُنٌ','ухо'),L('عَيْنٌ','глаз'),L('يَدٌ','рука')],
+  build:[['Это машина учителя','هٰذِهِ سَيَّارَةُ الْمُدَرِّسِ','هٰذَا'],['Велосипед новый','الدَّرَّاجَةُ جَدِيدَةٌ','جَدِيدٌ']],
+  ask:[['Какое слово нужно?','… بَقَرَةٌ',['هٰذِهِ','هٰذَا'],'بَقَرَةٌ женского рода.'],['Какое слово нужно?','… أَنْفٌ',['هٰذَا','هٰذِهِ'],'Нос один, непарный, и слово мужского рода.']]},
+ {id:'m8',title:'Урок 7. То (женский род)',ar:'تِلْكَ',tip:[['تِلْكَ نَاقَةٌ','«То верблюдица». تِلْكَ указывает на далёкий предмет женского рода.'],['هٰذَا ← ذٰلِكَ','Мужской род: близко и далеко.'],['هٰذِهِ ← تِلْكَ','Женский род: близко и далеко.']],
+  words:[L('تِلْكَ','то (женский род)'),L('طَبِيبَةٌ','женщина-врач'),L('مُمَرِّضَةٌ','медсестра'),L('طَالِبَةٌ','студентка'),L('مُؤَذِّنٌ','муэдзин'),L('نَاقَةٌ','верблюдица'),L('دَجَاجَةٌ','курица'),L('دِيكٌ','петух'),L('بَطَّةٌ','утка'),L('بَيْضَةٌ','яйцо')],
+  build:[['Это курица, а то утка','هٰذِهِ دَجَاجَةٌ وَتِلْكَ بَطَّةٌ','وَذٰلِكَ'],['То верблюдица','تِلْكَ نَاقَةٌ','ذٰلِكَ'],['Кто та? Та студентка','مَنْ تِلْكَ؟ تِلْكَ طَالِبَةٌ','مَا']],
+  ask:[['Петух далеко. Какое слово нужно?','… دِيكٌ',['ذٰلِكَ','تِلْكَ','هٰذِهِ'],'دِيكٌ мужского рода, поэтому ذٰلِكَ.']]},
+ {id:'m9',title:'Урок 8. Этот дом',ar:'أَمَامَ',tip:[['هٰذَا الرَّجُلُ تَاجِرٌ','«Этот мужчина — торговец». С артиклем получается «этот мужчина», а не «это мужчина».'],['هٰذَا رَجُلٌ','«Это мужчина». Без артикля фраза уже закончена.'],['أَمَامَ الْمَسْجِدِ','«Перед мечетью». После أَمَامَ (перед) и خَلْفَ (за) окончание «-и».']],
+  words:[L('أَمَامَ','перед'),L('خَلْفَ','за, позади'),L('مُهَنْدِسٌ','инженер'),L('مُسْتَشْفًى','больница'),L('سِكِّينٌ','нож'),L('غَنِيٌّ','богатый'),L('فَقِيرٌ','бедный'),L('طَوِيلٌ','длинный, высокий'),L('قَصِيرٌ','короткий, низкий'),L('جَمِيلٌ','красивый')],
+  build:[['Этот дом красивый','هٰذَا الْبَيْتُ جَمِيلٌ','بَيْتٌ'],['Мечеть перед школой','الْمَسْجِدُ أَمَامَ الْمَدْرَسَةِ','الْمَدْرَسَةُ'],['Эта машина новая','هٰذِهِ السَّيَّارَةُ جَدِيدَةٌ','هٰذَا']],
+  ask:[['Что значит эта фраза?','هٰذَا الطَّبِيبُ طَوِيلٌ',['Этот врач высокий','Это высокий врач','Это врач'],'С артиклем هٰذَا значит «этот».']]}]}];
 const all=units.flatMap(u=>u.lessons),GOAL=30;
 const $=i=>document.getElementById(i),tg=window.Telegram?.WebApp,inTg=!!tg?.initData;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
@@ -128,10 +148,23 @@ try{take(localStorage.getItem(KEY))}catch{}
 cloud?.getItem(KEY,(e,v)=>{if(!e&&v){take(v);if(!S)draw()}});
 const save=()=>{const s=JSON.stringify(P);try{localStorage.setItem(KEY,s)}catch{}cloud?.setItem(KEY,s)};
 /* ===== Звук ===== */
-let voice=null;const sp=window.speechSynthesis;
+/* Записи лежат в audio/, список «текст → файл» в audio/manifest.json (tools/make-audio.mjs).
+   Нет записи: читает арабский голос устройства, если он есть. */
+let clips={},voice=null,quiet=false,ac=null,sayTimer=0;const sp=window.speechSynthesis,player=new Audio();
+try{quiet=localStorage.getItem('quiet')=='1'}catch{}
+fetch('audio/manifest.json').then(r=>r.ok?r.json():{}).then(m=>{clips=m;if(!S)draw()}).catch(()=>{});
 const findVoice=()=>{const v=sp?.getVoices().find(v=>/^ar\b/i.test(v.lang));if(v&&!voice){voice=v;if(!S)draw()}};
-const say=t=>{if(!voice)return;sp.cancel();const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.75;sp.speak(u)};
-const sayBtn=t=>voice?`<button class="say" data-say="${esc(t)}">Послушать</button>`:'';
+const canSay=t=>!!(clips[t]||voice);
+const hasSound=()=>!!(voice||Object.keys(clips).length);
+const hush=()=>{clearTimeout(sayTimer);player.pause();sp?.cancel()};
+const say=t=>{hush();if(clips[t]){player.src='audio/'+clips[t];player.play().catch(()=>{})}else if(voice){const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.75;sp.speak(u)}};
+const auto=(t,ms=0)=>{if(quiet||!canSay(t))return;hush();if(ms)sayTimer=setTimeout(()=>say(t),ms);else say(t)};
+const spk='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
+const sayBtn=(t,big)=>canSay(t)?`<button class="say ${big?'huge':''}" data-say="${esc(t)}" ${big?'aria-label="Послушать ещё раз"':''}>${spk}${big?'':'Послушать'}</button>`:'';
+/* Короткие сигналы: [частота, начало, длительность]. */
+const TONES={ok:[[659,0,.14],[988,.09,.28]],no:[[247,0,.16],[196,.12,.26]],tap:[[523,0,.09]],win:[[523,0,.2],[659,.12,.2],[784,.24,.2],[1047,.36,.55]]};
+const wake=()=>{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;ac??=new C();if(ac.state!='running')ac.resume().catch(()=>{})};
+const tone=k=>{if(quiet||!ac)return;for(const[f,at,d]of TONES[k]){const t=ac.currentTime+at,o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.16,t+.012);g.gain.exponentialRampToValueAtTime(.0008,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.03)}};
 const buzz=t=>{if(inTg)tg.HapticFeedback?.notificationOccurred(t)};
 /* ===== Пальма: g от 0 (саженец) до 1 (взрослая), корень в точке 0,0 ===== */
 function palm(g){
@@ -152,23 +185,24 @@ const heart='<svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="
 const icons={path:'M12 3l2.6 5.6 6 .7-4.4 4.2 1.2 6L12 16.500l-5.400 3 1.200-6L3.400 9.300l6-.7z',dict:'M4 5a2 2 0 0 1 2-2h14v18H6a2 2 0 0 1-2-2zM8 8h8M8 12h5',video:'M3 6h18v12H3zM10 9.500l5 2.500-5 2.500z'};
 function draw(){
  const now=day(),td=P.last==now?P.today:0,sk=P.last==now||P.last==yest()?P.streak:0;
- $('hd').hidden=tab!='path';$('st').textContent=`Серия: ${sk} ${plural(sk,'день','дня','дней')}`;$('xp').textContent=`Сегодня ${td} из ${GOAL} очков`;
+ $('hd').hidden=tab!='path';$('st').textContent=`Серия: ${sk} ${plural(sk,'день','дня','дней')}`;$('snd').innerHTML=quiet?spk.replace('M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11','M16 9.500l5 5M21 9.500l-5 5'):spk;$('snd').setAttribute('aria-label',quiet?'Включить звук':'Выключить звук');$('xp').textContent=`Сегодня ${td} из ${GOAL} очков`;
  const g=grown();$('nm').innerHTML=`${APP.ru} <span class="ar" lang="ar">${APP.ar}</span>`;$('tree').innerHTML=palm(g);$('gt').textContent=`${stage(g)}: ${all.filter(l=>P.done[l.id]).length} из ${all.length} уроков`;
  $('nav').innerHTML=[['path','Уроки'],['dict','Словарь'],['video','Видео']].map(([k,t])=>`<button data-tab="${k}" ${tab==k?'aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[k]}"/></svg>${t}</button>`).join('');
  if(tab=='path'){
   let first=true;const learned=all.some(l=>P.done[l.id]);
   $('main').innerHTML=units.map(u=>`<section class="unit"><h2>${u.title}</h2><p>${u.sub}</p><div class="path">${u.lessons.map((l,i)=>{const d=P.done[l.id],open=!i||d||P.done[u.lessons[i-1].id],cur=open&&!d&&first;if(cur)first=false;
-   return`<button class="node ${d?'done':open?'':'lock'}" data-go="${l.id}" ${open?'':'disabled'} style="transform:translateX(${[0,44,0,-44][i%4]}px)">${star(l.ar)}<span>${l.title}</span>${cur?'<span class="go">Начать</span>':''}</button>`}).join('')}</div></section>`).join('')+(learned?'<div class="unit"><button class="big" data-review>Повторить пройденное</button></div>':'')+`<section class="unit"><h2>Почему «${APP.ru}»</h2><p><span class="ar" lang="ar" style="font-size:22px">${APP.ar}</span> значит «саженец пальмы». В хадисе сказано: если наступает Час, а в руке у вас саженец, и вы успеваете его посадить, посадите («аль-Адаб аль-муфрад», 479). Каждый урок поливает вашу пальму.</p></section>`;
+   return`<button class="node ${d?'done':open?'':'lock'}" data-go="${l.id}" ${open?'':'disabled'} style="transform:translateX(${[0,44,0,-44][i%4]}px)">${star(l.ar)}<span>${l.title}</span>${cur?'<span class="go">Начать</span>':''}</button>`}).join('')}</div></section>`).join('')+(learned?'<div class="unit"><button class="big" data-review>Повторить пройденное</button></div>':'')+`<section class="unit"><h2>Почему «${APP.ru}»</h2><p><span class="ar" lang="ar" style="font-size:22px">${APP.ar}</span> значит «саженец пальмы». В хадисе сказано: если наступает Час, а в руке у вас саженец, и вы успеваете его посадить, посадите («аль-Адаб аль-муфрад», 479). Каждый урок поливает вашу пальму.</p><p style="margin-top:12px"><small>Озвучка создана в ElevenLabs (elevenlabs.io).</small></p></section>`;
  }else if(tab=='dict'){
-  $('main').innerHTML=`<div class="pg"><h1>Словарь</h1><p>${voice?'Нажмите на слово, чтобы услышать его.':'Слова из всех уроков приложения.'}</p><input id="find" type="search" aria-label="Поиск по словарю" placeholder="Поиск по-русски или по-арабски"><div id="list"></div></div>`;
+  $('main').innerHTML=`<div class="pg"><h1>Словарь</h1><p>${hasSound()?'Нажмите на слово, чтобы услышать его.':'Слова из всех уроков приложения.'}</p><input id="find" type="search" aria-label="Поиск по словарю" placeholder="Поиск по-русски или по-арабски"><div id="list"></div></div>`;
   const bare=s=>s.replace(/[\u064b-\u0670]/g,'').toLowerCase(),show=()=>{const f=bare($('find').value.trim()),r=all.filter(l=>!l.letters).flatMap(l=>l.words).filter(w=>bare(w.ar+' '+w.ru).includes(f));
-   $('list').innerHTML=r.map(w=>`<${voice?'button':'div'} class="row" data-say="${w.ar}"><span>${w.ru}</span><span class="ar" lang="ar">${w.ar}</span></${voice?'button':'div'}>`).join('')||'<p>Ничего не нашлось. Попробуйте другое слово.</p>'};
+   $('list').innerHTML=r.map(w=>`<${canSay(w.ar)?'button':'div'} class="row" data-say="${w.ar}"><span>${w.ru}</span><span class="ar" lang="ar">${w.ar}</span></${canSay(w.ar)?'button':'div'}>`).join('')||'<p>Ничего не нашлось. Попробуйте другое слово.</p>'};
   $('find').oninput=show;show();
  }else $('main').innerHTML=`<div class="pg"><h1>Видеоуроки</h1><p>Подробные объяснения есть на YouTube-канале Muallim Sani. Видео открываются на YouTube.</p>${[['Арабские буквы','6 видео'],['Мединский курс, 2 том','31 видео'],['Мединский курс, 3 том','19 видео']].map(v=>`<div class="vid"><h2>${v[0]}</h2>${v[1]}</div>`).join('')}<div class="vid"><a href="https://www.youtube.com/@muallimsani/courses" target="_blank" rel="noopener">Открыть курсы на канале</a></div></div>`;
 }
 /* ===== Урок ===== */
 const others=(w,pool,k,n)=>mix([...new Set(pool.map(x=>x[k]).filter(v=>v!=w[k]))]).slice(0,n);
 const pickQ=(w,pool,toAr)=>({t:'pick',w,h:toAr?'Как это по-арабски?':'Что это значит?',show:toAr?w.ru:w.ar,opts:mix([w[toAr?'ar':'ru'],...others(w,pool,toAr?'ar':'ru',3)]),a:w[toAr?'ar':'ru'],why:`${w.ar} — ${w.ru}`});
+const listenQ=(w,pool,toAr)=>({...pickQ(w,pool,toAr),h:'Что вы слышите?',show:'',listen:w.say||w.ar});
 const pairQ=ws=>({t:'pairs',h:'Соедините пары',ws});
 function start(l){
  const W=l.words,q=[],ws=mix(W);
@@ -176,11 +210,12 @@ function start(l){
  ws.slice(0,5).forEach((w,i)=>q.push(pickQ(w,W,i%2)));
  q.push(pairQ(ws.slice(0,4)));
  ws.slice(5).forEach((w,i)=>q.push(pickQ(w,W,!(i%2))));
+ mix(W.filter(w=>canSay(w.say||w.ar))).slice(0,3).forEach((w,i)=>q.push(listenQ(w,W,l.letters||i%2==0)));
  const x=[...(l.build||[]).map(b=>({t:'build',h:'Соберите фразу',show:b[0],a:b[1].split(' '),bank:mix([...b[1].split(' '),...b[2].split(' ')])})),...(l.ask||[]).map(a=>({t:'pick',h:a[0],show:a[1],opts:mix(a[2]),a:a[2][0],why:a[3]}))];
  q.push(...mix(x));if(ws.length>=8)q.push(pairQ(ws.slice(-4)));
  S={l,q,i:0,hp:5,right:0,wrong:0,sel:null,line:[]};$('app').inert=true;$('play').hidden=false;if(inTg){tg.BackButton?.show();tg.enableClosingConfirmation?.()}ask();
 }
-function close(){S=null;$('app').inert=false;$('play').hidden=true;if(inTg){tg.BackButton?.hide();tg.disableClosingConfirmation?.()}draw()}
+function close(){hush();S=null;$('app').inert=false;$('play').hidden=true;if(inTg){tg.BackButton?.hide();tg.disableClosingConfirmation?.()}draw()}
 const foot=(c,h)=>{$('ft').className='foot '+c;$('ft').innerHTML=h};
 const cont=(t='Продолжить',c='')=>`<button class="big ${c}" data-next>${t}</button>`;
 const showBox=s=>!s?'':isAr(s)?`<div class="show ar" lang="ar">${esc(s)}</div>`:`<div class="show ru">${esc(s)}</div>`;
@@ -189,12 +224,13 @@ function ask(){
  const q=S.q[S.i];S.sel=null;S.line=[];S.checked=false;$('pb').style.width=S.i/S.q.length*100+'%';$('hp').innerHTML=`${heart} ${S.hp}`;$('hp').setAttribute('aria-label','Жизни: '+S.hp);$('play').scrollTop=0;
  let h=`<h2>${rich(q.h)}</h2>`;
  if(q.t=='tip'){
-  h+=`<div class="tip">${q.letters?`<div class="lt"><small>Название</small><small>В конце</small><small>В середине</small><small>В начале</small></div>`+q.letters.map(w=>`<div class="lt"><span>${w.ru}</span><span class="ar">\u200d${w.ar}</span><span class="ar">\u200d${w.ar}\u200d</span><span class="ar">${w.ar}\u200d</span></div>`).join(''):q.tip.map(t=>`<div><span class="ar" lang="ar">${t[0]}</span>${rich(t[1])}</div>`).join('')}</div>`;foot('',cont('Начать'));
+  h+=`<div class="tip">${q.letters?`<div class="lt"><small>Название</small><small>В конце</small><small>В середине</small><small>В начале</small></div>`+q.letters.map(w=>`<div class="lt">${canSay(w.say)?`<button class="nm" data-say="${w.say}">${w.ru}</button>`:`<span>${w.ru}</span>`}<span class="ar">\u200d${w.ar}</span><span class="ar">\u200d${w.ar}\u200d</span><span class="ar">${w.ar}\u200d</span></div>`).join(''):q.tip.map(t=>`<div><span class="ar" lang="ar">${t[0]}</span>${rich(t[1])}${clips[t[0]]?`<br>${sayBtn(t[0])}`:''}</div>`).join('')}</div>`;foot('',cont('Начать'));
  }else if(q.t=='pick'){
-  h+=showBox(q.show)+(q.w&&q.show==q.w.ar?sayBtn(q.w.say||q.w.ar):'')+`<div class="opts ${q.opts.every(o=>o.length<18)&&q.opts.length>3?'two':''}">${q.opts.map((o,i)=>opt(o,i)).join('')}</div>`;foot('','<button class="big" data-check disabled>Проверить</button>');
+  h+=(q.listen?sayBtn(q.listen,1):'')+showBox(q.show)+(q.w&&q.show==q.w.ar?sayBtn(q.w.say||q.w.ar):'')+`<div class="opts ${q.opts.every(o=>o.length<18)&&q.opts.length>3?'two':''}">${q.opts.map((o,i)=>opt(o,i)).join('')}</div>${q.listen?'<button class="skip" data-skip>Сейчас не могу слушать</button>':''}`;foot('','<button class="big" data-check disabled>Проверить</button>');
  }else if(q.t=='build'){h+=showBox(q.show)+'<div class="line" id="ln" aria-label="Ваш ответ"></div><div class="bank" id="bk"></div>';foot('','<button class="big" data-check disabled>Проверить</button>');
  }else{const c=mix(q.ws),d=mix(q.ws);q.left=q.ws.length;h+=`<div class="opts two">${c.map((w,i)=>`<button class="o" data-pair="${esc(w.ar)}" data-s="r">${w.ru}</button><button class="o ar" lang="ar" data-pair="${d[i].ar}" data-s="a">${d[i].ar}</button>`).join('')}</div>`;foot('','<button class="big" disabled>Найдите все пары</button>')}
  $('q').innerHTML=h;if(q.t=='build')tiles();
+ if(q.listen)say(q.listen);else if(q.t=='pick'&&q.w&&!q.w.say&&q.show==q.w.ar)auto(q.w.ar);else hush();
 }
 function tiles(){const q=S.q[S.i];$('ln').innerHTML=S.line.map((b,i)=>opt(q.bank[b],i,'off')).join('');$('bk').innerHTML=q.bank.map((w,i)=>S.line.includes(i)?opt(w,i,'x').replace('class="o','disabled class="used o'):opt(w,i,'on')).join('');const c=$('ft').querySelector('[data-check]');if(c)c.disabled=!S.line.length}
 function check(){
@@ -202,24 +238,24 @@ function check(){
  if(q.t=='pick'){ok=q.opts[S.sel]===q.a;ans=q.a;document.querySelectorAll('[data-o]').forEach((b,i)=>{b.disabled=true;if(q.opts[i]===q.a)b.classList.add('good');else if(i==S.sel)b.classList.add('no')})}
  else{ans=q.a.join(' ');ok=S.line.map(i=>q.bank[i]).join(' ')===ans;$('q').querySelectorAll('button').forEach(b=>b.disabled=true)}
  if(q.w){const k=q.w.ar,m=(P.miss[k]||0)+(ok?-1:2);if(m>0)P.miss[k]=Math.min(m,9);else delete P.miss[k]}
- buzz(ok?'success':'error');if(ok){S.right++;if(isAr(ans))say(q.w?.say||ans)}else{S.wrong++;S.hp--;if(S.hp>0)S.q.push({...q,...(q.opts?{opts:mix(q.opts)}:{})});$('hp').innerHTML=`${heart} ${S.hp}`}
+ buzz(ok?'success':'error');hush();tone(ok?'ok':'no');$('q').querySelector('.skip')?.remove();{const t=q.w?q.w.say||q.w.ar:isAr(ans)?ans:'';if(t)auto(t,450)}if(ok)S.right++;else{S.wrong++;S.hp--;if(S.hp>0)S.q.push({...q,...(q.opts?{opts:mix(q.opts)}:{})});$('hp').innerHTML=`${heart} ${S.hp}`}
  foot(ok?'y':'n',`<p role="status"><b>${ok?'Верно':'Правильный ответ'}</b>${ok?(q.why?rich(q.why):''):(q.w?'':rich(ans)+(q.why?'<br>':''))+(q.why?rich(q.why):'')}</p>${cont('Продолжить',ok?'':'bad')}`);
 }
 function next(){
  if(S.over)return S.over=='lost'?start(S.l):close();
  if(S.hp<1){S.over='lost';$('q').innerHTML=`<div class="tip end">${star('0')}<h1>Жизни закончились</h1><p>Попробуйте ещё раз. Слова с ошибками появятся в повторении.</p></div>`;save();return foot('',cont('Начать урок заново'))}
  if(++S.i<S.q.length)return ask();
- S.over='won';const g=S.l.review?10:S.wrong?15:20,n=day();P.today=P.last==n?P.today+g:g;if(P.last!=n)P.streak=P.last==yest()?P.streak+1:1;P.last=n;P.xp+=g;const fresh=!S.l.review&&!P.done[S.l.id];if(!S.l.review)P.done[S.l.id]=1;save();
+ S.over='won';hush();tone('win');const g=S.l.review?10:S.wrong?15:20,n=day();P.today=P.last==n?P.today+g:g;if(P.last!=n)P.streak=P.last==yest()?P.streak+1:1;P.last=n;P.xp+=g;const fresh=!S.l.review&&!P.done[S.l.id];if(!S.l.review)P.done[S.l.id]=1;save();
  $('pb').style.width='100%';$('q').innerHTML=`<div class="tip end node done" style="width:auto"><svg viewBox="-90 -195 180 205" class="tree" aria-hidden="true">${palm(grown())}</svg><h1>${S.l.review?'Повторение пройдено':'Урок пройден'}</h1><strong>+${g} очков</strong><p>${S.l.review?'Вы полили пальму повторением.':fresh?`Пальма выросла. ${stage(grown())}.`:'Вы полили пальму ещё раз.'}</p><p>${S.wrong?`Ошибок: ${S.wrong}. Они уже исправлены.`:'Без единой ошибки.'}</p></div>`;foot('',cont('К урокам'));
 }
 function review(){const ws=[...new Map(all.filter(l=>P.done[l.id]).flatMap(l=>l.words).map(w=>[w.ar,w])).values()];start({id:'r',review:true,words:mix(ws).sort((a,b)=>(P.miss[b.ar]||0)-(P.miss[a.ar]||0)).slice(0,10)})}
 document.addEventListener('click',e=>{
- const b=e.target.closest('button,a');if(!b||b.disabled)return;const d=b.dataset;
+ const b=e.target.closest('button,a');if(!b||b.disabled)return;const d=b.dataset;wake();
  if(b.href&&inTg){e.preventDefault();return tg.openLink(b.href)}
- if(d.say)say(d.say);else if(d.tab){tab=d.tab;draw();scrollTo(0,0)}else if(d.go)start(all.find(l=>l.id==d.go));else if('review'in d)review();else if(b.id=='x')close();else if('next'in d)next();else if('check'in d)check();
+ if(d.say)say(d.say);else if('quiet'in d){quiet=!quiet;try{localStorage.setItem('quiet',quiet?'1':'')}catch{}draw();if(!quiet)tone('ok')}else if('skip'in d){S.q=S.q.filter((x,i)=>i<=S.i||!x.listen);const x=S.q[S.i];S.q[S.i]=pickQ(x.w,S.l.words,true);ask()}else if(d.tab){tab=d.tab;draw();scrollTo(0,0)}else if(d.go)start(all.find(l=>l.id==d.go));else if('review'in d)review();else if(b.id=='x')close();else if('next'in d)next();else if('check'in d)check();
  else if(d.o){S.sel=+d.o;document.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('sel',x==b));$('ft').querySelector('[data-check]').disabled=false}
  else if(d.on){S.line.push(+d.on);tiles()}else if(d.off){S.line.splice(+d.off,1);tiles()}
- else if(d.pair){const p=document.querySelector('[data-pair].sel');document.querySelectorAll('.no').forEach(x=>x.classList.remove('no'));if(!p||p.dataset.s==d.s){p?.classList.remove('sel');if(p!=b)b.classList.add('sel')}else{p.classList.remove('sel');if(p.dataset.pair==d.pair){for(const x of[p,b]){x.classList.add('good');x.disabled=true}say(d.pair);if(!--S.q[S.i].left){S.right++;foot('y',`<p role="status"><b>Все пары найдены</b></p>${cont()}`)}}else{p.classList.add('no');b.classList.add('no');buzz('warning')}}}
+ else if(d.pair){const p=document.querySelector('[data-pair].sel');document.querySelectorAll('.no').forEach(x=>x.classList.remove('no'));if(!p||p.dataset.s==d.s){p?.classList.remove('sel');if(p!=b)b.classList.add('sel')}else{p.classList.remove('sel');if(p.dataset.pair==d.pair){for(const x of[p,b]){x.classList.add('good');x.disabled=true}tone('tap');{const w=S.q[S.i].ws.find(w=>w.ar==d.pair);auto(w.say||w.ar,120)}if(!--S.q[S.i].left){S.right++;foot('y',`<p role="status"><b>Все пары найдены</b></p>${cont()}`)}}else{p.classList.add('no');b.classList.add('no');tone('no');buzz('warning')}}}
 });
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&S)close()});
 if(inTg){tg.ready();tg.expand();tg.disableVerticalSwipes?.();tg.BackButton?.onClick(()=>S&&close());const th=()=>{document.documentElement.dataset.theme=tg.colorScheme};th();tg.onEvent('themeChanged',th);tg.setHeaderColor?.('#0a6f78')}
