@@ -252,8 +252,8 @@ function scene(g,own){
  const[mx,my]=manAt(own?spot:-1);
  return o+`<g id="man" style="transform:translate(${mx}px,${my}px)">${MAN[g.who]||MAN[0]}${CAN}</g></svg>`}
 const rankList=(a,k)=>`<ol class="rank">${a.map((f,i)=>f.me?`<li class="row me"><span>${f.place||i+1}. Вы</span><span>${nPalm(f.c)}</span></li>`:`<li><button class="row" data-${k}="${k=='visit'?esc(f.id):i}"><span>${i+1}. ${esc(f.n)}</span><span>${nPalm(f.c)}</span></button></li>`).join('')}</ol>`;
-/* ===== Общий рейтинг: код сервера в server/worker.js. Пока адрес пустой, раздел скрыт. ===== */
-const RATING_URL='',hasRating=inTg&&!!RATING_URL;
+/* ===== Общий рейтинг: код сервера в server/worker.js. Если адрес пустой, раздел скрыт. ===== */
+const RATING_URL='https://rating.fasila.workers.dev/',hasRating=inTg&&!!RATING_URL;
 let R=null,rErr=false,rTimer=0,rSeq=0;
 function rate(action){
  if(!hasRating||!gReady)return;clearTimeout(rTimer);const seq=++rSeq;
