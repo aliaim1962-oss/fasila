@@ -72,6 +72,12 @@ input{width:100%;min-height:48px;border:2px solid var(--line);border-radius:12px
 .pg .skip{display:block;margin:4px auto 0}.sec{padding-top:28px}.sec>p{color:var(--soft);margin:6px 0 12px}.sec .row .ar{font-size:24px;line-height:1.5}.grow{flex:1}
 .rank{list-style:none;margin:0 0 16px;padding:0}.rank .row{min-height:48px}.rank .me{font-weight:700}
 .buy{border:0;border-radius:12px;min-height:44px;padding:0 14px;background:var(--gold);color:#3d2900;font-weight:500;white-space:nowrap}.buy:disabled{background:var(--line);color:var(--soft);cursor:default}.have{color:var(--ok);font-weight:500}
+.meter{display:flex;gap:2px;height:14px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0}.meter i{background:var(--teal)}.meter i+i{background:var(--gold)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:16px}.tiles button{border:2px solid var(--line);border-radius:14px;background:var(--card);padding:10px 2px;font-size:14px;line-height:1.3;color:var(--soft)}.tiles b{display:block;font-size:26px;line-height:1.1;color:var(--ink)}.tiles [aria-pressed=true]{border-color:var(--teal);background:var(--pick);color:var(--ink)}
+.lh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px}.pg .lh .skip{padding:0;margin:0}.listen{display:flex;align-items:center;justify-content:center;gap:10px;margin:0 0 16px}.listen svg,#dock svg{width:24px;height:24px;fill:currentColor;flex:none}
+.mk{width:22px;height:22px;flex:none;fill:none;stroke:var(--soft);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.mk.ok{stroke:var(--ok)}.mk.re{stroke:light-dark(#9a6600,#f5b52e)}.row.now{background:var(--pick)}
+#dock{position:fixed;inset:auto 0 calc(62px + max(env(safe-area-inset-bottom,0px),var(--tg-safe-area-inset-bottom,0px)));background:var(--card);border-top:1px solid var(--line);z-index:1}#dock .wrap{padding:8px 20px 10px}#dock .w{display:flex;align-items:center;gap:12px;min-height:56px}#dock .w .ar{font-size:32px;line-height:1.6}
+#dock .c{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;font-size:14px;color:var(--soft)}#dock .c div{display:flex;align-items:center;gap:14px}#dock button{border:0;background:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;padding:0;color:var(--ink)}#dock .pp{background:var(--teal);color:#fff;width:52px;height:52px}#dock .cl{font-size:28px;line-height:1;margin-right:-12px}.docked main{padding-bottom:calc(240px + env(safe-area-inset-bottom,0px))}
 nav button{position:relative}.dot{position:absolute;top:9px;left:calc(50% + 12px);width:10px;height:10px;border-radius:50%;background:var(--gold2)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
@@ -87,7 +93,7 @@ nav button{position:relative}.dot{position:absolute;top:9px;left:calc(50% + 12px
 <g fill="#0b6f72"><path d="M268 190V160Q268 142 290 134Q312 142 312 160V190Z"/><path d="M178 190V164Q178 152 192 146Q206 152 206 164V190ZM224 190V164Q224 152 238 146Q252 152 252 164V190ZM328 190V164Q328 152 342 146Q356 152 356 164V190ZM374 190V164Q374 152 388 146Q402 152 402 164V190Z"/></g>
 </g><path d="M-3000 178H3600V192H-3000Z" fill="#e8d3a8"/><g id="tree" transform="translate(150 180)"></g></svg></header>
 <main id="main"></main>
-<nav aria-label="Разделы"><div id="nav"></div></nav></div>
+<section id="dock" hidden aria-label="Проигрыватель"></section><nav aria-label="Разделы"><div id="nav"></div></nav></div>
 <div id="play" hidden role="dialog" aria-modal="true" aria-label="Урок"><div class="in"><div class="top"><button id="x" aria-label="Закрыть урок">×</button><div class="bar"><i id="pb"></i></div><span id="hp"></span></div><div id="q"></div><div class="foot" id="ft"></div></div></div>
 <script>
 /* ===== Название: менять здесь, а также в <title> в начале файла. ===== */
@@ -181,8 +187,9 @@ fetch('audio/manifest.json').then(r=>r.ok?r.json():{}).then(m=>{clips=m;if(!S)dr
 const findVoice=()=>{const v=sp?.getVoices().find(v=>/^ar\b/i.test(v.lang));if(v&&!voice){voice=v;if(!S)draw()}};
 const canSay=t=>!!(clips[t]||voice);
 const hasSound=()=>!!(voice||Object.keys(clips).length);
-const hush=()=>{clearTimeout(sayTimer);player.pause();sp?.cancel()};
-const say=t=>{hush();if(clips[t]){player.src='audio/'+clips[t];player.play().catch(()=>{})}else if(voice){const u=new SpeechSynthesisUtterance(t);u.voice=voice;u.lang=voice.lang;u.rate=.75;sp.speak(u)}};
+let uttered=null;
+const hush=()=>{clearTimeout(sayTimer);uttered=null;player.pause();sp?.cancel()};
+const say=t=>{hush();if(clips[t]){player.src='audio/'+clips[t];player.play().catch(e=>{if(e.name!='AbortError')playFail()})}else if(voice){const u=uttered=new SpeechSynthesisUtterance(t);u.onend=()=>{if(u==uttered)playNext()};u.voice=voice;u.lang=voice.lang;u.rate=.75;sp.speak(u)}};
 const auto=(t,ms=0)=>{if(quiet||!canSay(t))return;hush();if(ms)sayTimer=setTimeout(()=>say(t),ms);else say(t)};
 const spk='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500zM15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/></svg>';
 const sayBtn=(t,big)=>canSay(t)?`<button class="say ${big?'huge':''}" data-say="${esc(t)}" ${big?'aria-label="Послушать ещё раз"':''}>${spk}${big?'':'Послушать'}</button>`:'';
@@ -329,19 +336,50 @@ function draw(){
   $('main').innerHTML=units.map(u=>`<section class="unit"><h2>${u.title}</h2><p>${u.sub}</p><div class="path">${u.lessons.map((l,i)=>{const d=P.done[l.id],open=!i||d||P.done[u.lessons[i-1].id],cur=open&&!d&&first;if(cur)first=false;
    return`<button class="node ${d?'done':open?'':'lock'}" data-go="${l.id}" ${open?'':'disabled'} style="transform:translateX(${[0,44,0,-44][i%4]}px)">${star(l.ar)}<span>${l.title}</span>${cur?'<span class="go">Начать</span>':''}</button>`}).join('')}</div></section>`).join('')+(learned?'<div class="unit"><button class="big" data-review>Повторить пройденное</button></div>':'')+`<section class="unit"><h2>Почему «${APP.ru}»</h2><p><span class="ar" lang="ar" style="font-size:22px">${APP.ar}</span> значит «саженец пальмы». В хадисе сказано: если наступает Час, а в руке у вас саженец, и вы успеваете его посадить, посадите («аль-Адаб аль-муфрад», 479). Каждый урок поливает вашу пальму.</p><p style="margin-top:12px"><small>Озвучка создана в ElevenLabs (elevenlabs.io).</small></p></section>`;
  }else if(tab=='garden')drawGarden();
- else if(tab=='dict'){
-  $('main').innerHTML=`<div class="pg"><h1>Словарь</h1><p>${hasSound()?'Нажмите на слово, чтобы услышать его.':'Слова из всех уроков приложения.'}</p><input id="find" type="search" aria-label="Поиск по словарю" placeholder="Поиск по-русски или по-арабски"><div id="list"></div></div>`;
-  const bare=s=>s.replace(/[\u064b-\u0670]/g,'').toLowerCase(),show=()=>{const f=bare($('find').value.trim()),r=all.filter(l=>!l.letters).flatMap(l=>l.words).filter(w=>bare(w.ar+' '+w.ru).includes(f));
-   $('list').innerHTML=r.map(w=>`<${canSay(w.ar)?'button':'div'} class="row" data-say="${w.ar}"><span>${w.ru}</span><span class="ar" lang="ar">${w.ar}</span></${canSay(w.ar)?'button':'div'}>`).join('')||'<p>Ничего не нашлось. Попробуйте другое слово.</p>'};
-  $('find').oninput=show;show();
- }else $('main').innerHTML=`<div class="pg"><h1>Видеоуроки</h1><p>Подробные объяснения есть на YouTube-канале Muallim Sani. Видео открываются на YouTube.</p>${[['Арабские буквы','6 видео'],['Мединский курс, 2 том','31 видео'],['Мединский курс, 3 том','19 видео']].map(v=>`<div class="vid"><h2>${v[0]}</h2>${v[1]}</div>`).join('')}<div class="vid"><a href="https://www.youtube.com/@muallimsani/courses" target="_blank" rel="noopener">Открыть курсы на канале</a></div></div>`;
+ else if(tab=='dict')drawDict();
+ else $('main').innerHTML=`<div class="pg"><h1>Видеоуроки</h1><p>Подробные объяснения есть на YouTube-канале Muallim Sani. Видео открываются на YouTube.</p>${[['Арабские буквы','6 видео'],['Мединский курс, 2 том','31 видео'],['Мединский курс, 3 том','19 видео']].map(v=>`<div class="vid"><h2>${v[0]}</h2>${v[1]}</div>`).join('')}<div class="vid"><a href="https://www.youtube.com/@muallimsani/courses" target="_blank" rel="noopener">Открыть курсы на канале</a></div></div>`;
 }
+/* ===== Словарь: статистика и проигрыватель =====
+   Выучено: урок пройден и нет неисправленных ошибок. Повторить: урок пройден, но слово есть в P.miss. */
+const dictWords=[...new Map(all.filter(l=>!l.letters).flatMap(l=>l.words).map(w=>[w.ar,w])).values()];
+const KINDS={ok:'Выучено',re:'Повторить',no:'Не выучено'},MARK={ok:'<circle cx="12" cy="12" r="9"/><path d="M8 12.500l3 3 5-6"/>',re:'<path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v5h-5"/>',no:'<circle cx="12" cy="12" r="9"/>'};
+const ICO={play:'M8 5v14l11-7z',pause:'M7 5h4v14H7zM13 5h4v14h-4z',prev:'M6 5h3v14H6zM20 5v14L10 12z',next:'M15 5h3v14h-3zM4 5v14l10-7z'},ico=k=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[k]}"/></svg>`;
+const bare=s=>s.replace(/[\u064b-\u0670]/g,'').toLowerCase();
+let kind='',query='',shown=[],Q=null;
+function drawDict(){
+ const done=new Set(all.filter(l=>P.done[l.id]).flatMap(l=>l.words).map(w=>w.ar)),of=w=>!done.has(w.ar)?'no':P.miss[w.ar]?'re':'ok',n={ok:0,re:0,no:0},total=dictWords.length;
+ for(const w of dictWords)n[of(w)]++;
+ $('main').innerHTML=`<div class="pg"><h1>Словарь</h1><p>Выучено ${n.ok} из ${total} ${plural(total,'слова','слов','слов')}</p><div class="meter" aria-hidden="true"><i style="width:${n.ok/total*100}%"></i><i style="width:${n.re/total*100}%"></i></div>
+<div class="tiles">${Object.entries(KINDS).map(([k,t])=>`<button data-kind="${k}" aria-pressed="${kind==k}"><b>${n[k]}</b>${t}</button>`).join('')}</div>
+${kind=='re'&&n.re?'<button class="big" data-review style="margin-bottom:16px">Повторить слова с ошибками</button>':''}<input id="find" type="search" aria-label="Поиск по словарю" placeholder="Поиск по-русски или по-арабски" value="${esc(query)}"><div id="list"></div></div>`;
+ const show=()=>{const f=bare(query.trim());shown=dictWords.filter(w=>(!kind||of(w)==kind)&&bare(w.ar+' '+w.ru).includes(f));
+  const none=f?'Ничего не нашлось. Попробуйте другое слово.':{ok:'Здесь появятся слова из пройденных уроков.',re:'Слов с ошибками нет.',no:'Все слова выучены.'}[kind];
+  $('list').innerHTML=`<div class="lh"><span role="status">${kind?KINDS[kind]:'Все слова'}: ${shown.length}</span>${kind?'<button class="skip" data-kind="">Показать все</button>':''}</div>`+(shown.some(w=>canSay(w.ar))?`<button class="big listen" data-listen>${ico('play')}Слушать подряд</button>`:'')+(shown.map(w=>{const k=of(w),b=canSay(w.ar)?'button':'div';return`<${b} class="row" data-say="${w.ar}"><svg class="mk ${k}" viewBox="0 0 24 24" role="img" aria-label="${KINDS[k]}">${MARK[k]}</svg><span class="grow">${w.ru}</span><span class="ar" lang="ar">${w.ar}</span></${b}>`}).join('')||`<p>${none}</p>`);markRow()};
+ $('find').oninput=()=>{query=$('find').value;show()};show()}
+/* Q: очередь {list, i, on, err}. Следующее слово звучит через паузу, чтобы его успели повторить вслух. */
+const GAP=1500;
+const markRow=()=>document.querySelectorAll('#list .row').forEach(r=>r.classList.toggle('now',!!Q&&r.dataset.say==Q.list[Q.i].ar));
+function dock(){
+ $('dock').hidden=!Q;$('app').classList.toggle('docked',!!Q);markRow();if(!Q)return;
+ const w=Q.list[Q.i],had=document.activeElement?.closest('#dock')&&document.activeElement.dataset.pl;
+ $('dock').innerHTML=`<div class="wrap"><div class="w"><span class="grow">${Q.err?'Запись не загрузилась. Проверьте интернет.':w.ru}</span><span class="ar" lang="ar">${w.ar}</span><button class="cl" data-pl="close" aria-label="Закрыть проигрыватель">×</button></div><div class="c"><span>${Q.i+1} из ${Q.list.length}</span><div><button data-pl="prev" aria-label="Предыдущее слово">${ico('prev')}</button><button class="pp" data-pl="toggle" aria-label="${Q.on?'Пауза':'Слушать'}">${ico(Q.on?'pause':'play')}</button><button data-pl="next" aria-label="Следующее слово">${ico('next')}</button></div></div></div>`;
+ if(had)$('dock').querySelector(`[data-pl="${had}"]`)?.focus()}
+const playAt=(i,on=true)=>{Q.i=(i+Q.list.length)%Q.list.length;Q.on=on;Q.err=Q.end=false;dock();say(Q.list[Q.i].ar)};
+const playPause=()=>{if(!Q?.on)return;Q.on=false;hush();dock()};
+const playStop=()=>{if(!Q)return;Q=null;hush();dock()};
+const playFail=()=>{if(!Q)return;Q.on=false;Q.err=true;dock()};
+function playNext(){if(!Q?.on)return;if(Q.i+1<Q.list.length)sayTimer=setTimeout(()=>playAt(Q.i+1),GAP);else{Q.on=false;Q.end=true;dock()}}
+player.addEventListener('ended',playNext);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)playPause()});
+function playCtl(k){if(k=='close')playStop();else if(k=='toggle')Q.on?playPause():playAt(Q.end?0:Q.i);else playAt(Q.i+(k=='next'?1:-1),Q.on)}
+function sayWord(t){const i=Q?Q.list.findIndex(w=>w.ar==t):-1;if(i>=0)playAt(i,Q.on);else{playPause();say(t)}}
 /* ===== Урок ===== */
 const others=(w,pool,k,n)=>mix([...new Set(pool.map(x=>x[k]).filter(v=>v!=w[k]))]).slice(0,n);
 const pickQ=(w,pool,toAr)=>({t:'pick',w,h:toAr?'Как это по-арабски?':'Что это значит?',show:toAr?w.ru:w.ar,opts:mix([w[toAr?'ar':'ru'],...others(w,pool,toAr?'ar':'ru',3)]),a:w[toAr?'ar':'ru'],why:`${w.ar} — ${w.ru}`});
 const listenQ=(w,pool,toAr)=>({...pickQ(w,pool,toAr),h:'Что вы слышите?',show:'',listen:w.say||w.ar});
 const pairQ=ws=>({t:'pairs',h:'Соедините пары',ws});
 function start(l){
+ playStop();
  const W=l.words,q=[],ws=mix(W);
  if(!l.review)q.push(l.letters?{t:'tip',h:'Новые буквы',letters:W}:{t:'tip',h:l.title,tip:l.tip});
  ws.slice(0,5).forEach((w,i)=>q.push(pickQ(w,W,i%2)));
@@ -389,7 +427,7 @@ function review(){const ws=[...new Map(all.filter(l=>P.done[l.id]).flatMap(l=>l.
 document.addEventListener('click',e=>{
  const b=e.target.closest('button,a,[data-plot]');if(!b||b.disabled)return;const d=b.dataset;wake();
  if(b.href&&inTg){e.preventDefault();return tg.openLink(b.href)}
- if(d.say)say(d.say);else if('quiet'in d){quiet=!quiet;try{localStorage.setItem('quiet',quiet?'1':'')}catch{}draw();if(!quiet)tone('ok')}else if('skip'in d){S.q=S.q.filter((x,i)=>i<=S.i||!x.listen);const x=S.q[S.i];S.q[S.i]=pickQ(x.w,S.l.words,true);ask()}else if(d.plot)plot(+d.plot);else if('job'in d){const j=nextJob();if(j?.k=='pick')harvest();else if(j)plot(j.i)}else if(d.buy)buy(+d.buy);else if('share'in d)share();else if('who'in d){G.who=1-G.who;saveG();draw()}else if(d.visit){visit=F.find(f=>f.id==d.visit);draw();scrollTo(0,0)}else if(d.top){visit={...R.top[d.top],live:1};draw();scrollTo(0,0)}else if(d.rate)rate(d.rate);else if('home'in d){visit=null;draw();scrollTo(0,0)}else if('garden'in d){tab='garden';note='';visit=null;close();rate('sync');scrollTo(0,0)}else if(d.tab){tab=d.tab;note='';visit=null;if(tab=='garden')rate('sync');draw();scrollTo(0,0)}else if(d.go)start(all.find(l=>l.id==d.go));else if('review'in d)review();else if(b.id=='x')close();else if('next'in d)next();else if('check'in d)check();
+ if(d.say)sayWord(d.say);else if(d.pl)playCtl(d.pl);else if('listen'in d){Q={list:shown.filter(w=>canSay(w.ar)),i:0};playAt(0)}else if('kind'in d){kind=d.kind==kind?'':d.kind;draw();document.querySelector('.tiles [aria-pressed=true]')?.focus()}else if('quiet'in d){quiet=!quiet;try{localStorage.setItem('quiet',quiet?'1':'')}catch{}draw();if(!quiet)tone('ok')}else if('skip'in d){S.q=S.q.filter((x,i)=>i<=S.i||!x.listen);const x=S.q[S.i];S.q[S.i]=pickQ(x.w,S.l.words,true);ask()}else if(d.plot)plot(+d.plot);else if('job'in d){const j=nextJob();if(j?.k=='pick')harvest();else if(j)plot(j.i)}else if(d.buy)buy(+d.buy);else if('share'in d)share();else if('who'in d){G.who=1-G.who;saveG();draw()}else if(d.visit){visit=F.find(f=>f.id==d.visit);draw();scrollTo(0,0)}else if(d.top){visit={...R.top[d.top],live:1};draw();scrollTo(0,0)}else if(d.rate)rate(d.rate);else if('home'in d){visit=null;draw();scrollTo(0,0)}else if('garden'in d){tab='garden';note='';visit=null;close();rate('sync');scrollTo(0,0)}else if(d.tab){playStop();tab=d.tab;query='';note='';visit=null;if(tab=='garden')rate('sync');draw();scrollTo(0,0)}else if(d.go)start(all.find(l=>l.id==d.go));else if('review'in d)review();else if(b.id=='x')close();else if('next'in d)next();else if('check'in d)check();
  else if(d.o){S.sel=+d.o;document.querySelectorAll('[data-o]').forEach(x=>x.classList.toggle('sel',x==b));$('ft').querySelector('[data-check]').disabled=false}
  else if(d.on){S.line.push(+d.on);tiles()}else if(d.off){S.line.splice(+d.off,1);tiles()}
  else if(d.pair){const p=document.querySelector('[data-pair].sel');document.querySelectorAll('.no').forEach(x=>x.classList.remove('no'));if(!p||p.dataset.s==d.s){p?.classList.remove('sel');if(p!=b)b.classList.add('sel')}else{p.classList.remove('sel');if(p.dataset.pair==d.pair){for(const x of[p,b]){x.classList.add('good');x.disabled=true}tone('tap');{const w=S.q[S.i].ws.find(w=>w.ar==d.pair);auto(w.say||w.ar,120)}if(!--S.q[S.i].left){S.right++;foot('y',`<p role="status"><b>Все пары найдены</b></p>${cont()}`)}}else{p.classList.add('no');b.classList.add('no');tone('no');buzz('warning')}}}
